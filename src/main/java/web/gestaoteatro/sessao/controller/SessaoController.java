@@ -18,13 +18,19 @@ import web.gestaoteatro.common.exception.RegraNegocioException;
 import web.gestaoteatro.core.web.pagination.PageWrapper;
 import web.gestaoteatro.sessao.dto.SessaoForm;
 import web.gestaoteatro.sessao.service.SessaoService;
+import web.gestaoteatro.inscricao.service.InscricaoService;
 
 @Controller
 @RequestMapping("/sessoes")
 public class SessaoController {
     private final SessaoService service;
 
-    public SessaoController(SessaoService service) { this.service = service; }
+    private final InscricaoService inscricoes;
+
+    public SessaoController(SessaoService service, InscricaoService inscricoes) {
+        this.service = service;
+        this.inscricoes = inscricoes;
+    }
 
     @InitBinder
     void configurarFormulario(WebDataBinder binder) {
@@ -64,6 +70,7 @@ public class SessaoController {
     @GetMapping("/{codigo}")
     public String detalhes(@PathVariable Long codigo, Model model) {
         model.addAttribute("sessao", service.buscarPorCodigo(codigo));
+        model.addAttribute("ocupacao", inscricoes.ocupacao(codigo));
         return "sessoes/detalhes";
     }
 

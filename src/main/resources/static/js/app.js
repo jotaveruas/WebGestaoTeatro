@@ -35,9 +35,10 @@ class AppTeatro {
             const dialog = document.getElementById('confirmacao-exclusao');
             if (!dialog) return;
             dialog.querySelector('#confirmacao-mensagem').textContent = mensagem;
+            dialog.querySelector('#confirmacao-titulo').textContent = form.dataset.confirmTitle || 'Excluir sessão?';
             dialog.returnValue = 'cancelar';
             dialog.addEventListener('close', () => {
-                if (dialog.returnValue === 'excluir') {
+                if (dialog.returnValue === 'confirmar') {
                     form.dataset.confirmado = 'true';
                     form.requestSubmit();
                 }

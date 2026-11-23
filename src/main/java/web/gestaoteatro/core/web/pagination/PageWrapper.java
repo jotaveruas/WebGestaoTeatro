@@ -11,9 +11,13 @@ public class PageWrapper<T> {
     private final UriComponentsBuilder uri;
 
     public PageWrapper(Page<T> pagina, HttpServletRequest request) {
+        this(pagina, request, request.getRequestURI());
+    }
+
+    public PageWrapper(Page<T> pagina, HttpServletRequest request, String caminho) {
         this.pagina = pagina;
         String query = request.getQueryString();
-        this.uri = UriComponentsBuilder.fromUriString(request.getRequestURI()
+        this.uri = UriComponentsBuilder.fromUriString(caminho
                 + (query == null || query.isBlank() ? "" : "?" + query));
     }
 

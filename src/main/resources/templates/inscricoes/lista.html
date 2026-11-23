@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('Inscrições')}"></head>
+<body>
+<header th:replace="~{layout/base :: header}"></header>
+<main class="mx-auto max-w-6xl px-5 pt-10 sm:px-8">
+    <div class="mb-7 flex flex-wrap items-end justify-between gap-5">
+        <div><p class="eyebrow">RESERVAS</p><h1 class="page-title">Inscrições</h1>
+            <p th:if="${sessao != null}" class="mt-2 text-sm text-slate-600" th:text="|${sessao.nomePeca} · ${#temporals.format(sessao.data, 'dd/MM/yyyy')} às ${#temporals.format(sessao.horario, 'HH:mm')}|"></p>
+            <p th:if="${sessao == null}" class="mt-2 text-sm text-slate-600">Acompanhe as reservas e a situação de cada inscrição.</p>
+        </div>
+        <a th:if="${sessao != null and ocupacao.permiteInscricao()}" class="btn btn-primary" th:href="@{/sessoes/{id}/inscricoes/nova(id=${codigoSessao})}">Nova inscrição</a>
+        <a th:if="${sessao == null}" class="btn btn-primary" th:href="@{/sessoes}">Escolher uma sessão</a>
+    </div>
+    <div th:replace="~{layout/base :: avisos}"></div>
+    <th:block th:if="${sessao != null}"><div th:replace="~{inscricoes/componentes :: ocupacao}"></div></th:block>
+    <form method="get" th:action="@{/inscricoes}" th:hx-get="@{/inscricoes}" hx-target="#resultado-inscricoes" hx-swap="outerHTML" hx-push-url="true"
+          class="mb-6 grid gap-4 rounded-2xl border border-slate-200 bg-white p-5 sm:grid-cols-3 sm:items-end" aria-label="Buscar inscrições">
+        <input th:if="${codigoSessao != null}" type="hidden" name="codigoSessao" th:value="${codigoSessao}">
+        <div><label for="termo" class="label">Espectador ou peça</label><input id="termo" name="termo" type="search" maxlength="100" th:value="${termo}" class="input" placeholder="Ex.: Ana ou Hamlet"></div>
+        <div><label for="situacao" class="label">Situação</label><select id="situacao" name="situacao" class="input"><option value="">Todas</option>
+            <option th:each="item : ${situacoes}" th:value="${item}" th:text="${item.descricao}" th:selected="${item == situacaoFiltro}"></option>
+        </select></div>
+        <div class="flex items-center gap-3"><button type="submit" class="btn btn-dark">Buscar</button><a th:href="@{/inscricoes(codigoSessao=${codigoSessao})}" class="text-sm text-slate-600 underline">Limpar</a></div>
+    </form>
+    <div th:replace="~{inscricoes/resultado :: resultado}"></div>
+    <a th:if="${sessao != null}" class="mt-7 inline-block text-sm text-slate-600 underline" th:href="@{/sessoes/{id}(id=${codigoSessao})}">Voltar para a sessão</a>
+</main>
+<footer th:replace="~{layout/base :: footer}"></footer>
+</body>
+</html>

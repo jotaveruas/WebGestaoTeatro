@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<body>
+<section th:fragment="resultado" id="resultado-inscricoes" aria-label="Resultado das inscrições" aria-live="polite">
+    <div class="mb-3 flex flex-wrap items-center justify-between gap-2 text-sm text-slate-500">
+        <p><strong class="font-semibold text-slate-800" th:text="${pagina.totalElementos}">0</strong> inscrição(ões) encontrada(s)</p>
+        <p th:if="${pagina.numeroPaginas > 0}" th:text="|Página ${pagina.atual + 1} de ${pagina.numeroPaginas}|"></p>
+    </div>
+    <div th:if="${pagina.vazia}" class="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
+        <h2 class="text-lg font-semibold text-noite">Nenhuma inscrição encontrada</h2><p class="mt-2 text-sm text-slate-600">Ajuste os filtros ou escolha uma sessão para fazer uma reserva.</p>
+    </div>
+    <div th:unless="${pagina.vazia}" class="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
+        <table class="w-full border-collapse text-left text-sm">
+            <caption class="sr-only">Inscrições e situação das reservas</caption>
+            <thead class="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500"><tr>
+                <th scope="col" class="px-5 py-4">Inscrição / espectador</th><th scope="col" class="px-5 py-4">Peça e sessão</th>
+                <th scope="col" class="px-5 py-4">Situação</th><th scope="col" class="px-5 py-4">Valor reservado</th><th scope="col" class="px-5 py-4 text-right">Ações</th>
+            </tr></thead>
+            <tbody class="divide-y divide-slate-100"><tr th:each="item : ${pagina.conteudo}" class="align-top hover:bg-slate-50/70">
+                <td class="px-5 py-5"><a class="font-semibold text-noite hover:underline" th:href="@{/inscricoes/{id}(id=${item.codigo})}" th:text="${item.nomeEspectador}"></a><span class="mt-1 block text-xs text-slate-500" th:text="|Inscrição #${item.codigo}|"></span></td>
+                <td class="px-5 py-5"><span class="block font-medium" th:text="${item.nomePeca}"></span><a class="mt-1 block whitespace-nowrap text-xs text-slate-500 hover:underline" th:href="@{/sessoes/{id}(id=${item.codigoSessao})}" th:text="|#${item.codigoSessao} · ${#temporals.format(item.inicio, 'dd/MM/yyyy HH:mm')}|"></a></td>
+                <td class="px-5 py-5"><span th:replace="~{inscricoes/componentes :: situacao(${item.situacao})}"></span></td>
+                <td class="whitespace-nowrap px-5 py-5" th:text="|R$ ${#numbers.formatDecimal(item.valorReservado, 1, 'POINT', 2, 'COMMA')}|"></td>
+                <td class="px-5 py-5 text-right"><a class="font-medium text-vinho hover:underline" th:href="@{/inscricoes/{id}(id=${item.codigo})}" th:aria-label="|Ver inscrição ${item.codigo} de ${item.nomeEspectador}|">Ver inscrição</a></td>
+            </tr></tbody>
+        </table>
+    </div>
+<nav th:if="${pagina.numeroPaginas > 1}" class="mt-6 flex flex-wrap items-center justify-center gap-2" aria-label="Paginação das inscrições">
+    <a th:if="${!pagina.primeira}" class="page-link" th:href="${pagina.urlParaPagina(pagina.atual - 1)}" th:hx-get="${pagina.urlParaPagina(pagina.atual - 1)}" hx-target="#resultado-inscricoes" hx-swap="outerHTML" hx-push-url="true">Anterior</a>
+    <th:block th:each="numero : ${#numbers.sequence(pagina.inicio, pagina.fim)}">
+        <span th:if="${numero == pagina.atual}" class="page-link bg-noite text-white" aria-current="page" th:text="${numero + 1}"></span>
+        <a th:unless="${numero == pagina.atual}" class="page-link" th:href="${pagina.urlParaPagina(numero)}" th:hx-get="${pagina.urlParaPagina(numero)}" hx-target="#resultado-inscricoes" hx-swap="outerHTML" hx-push-url="true" th:text="${numero + 1}"></a>
+    </th:block>
+    <a th:if="${!pagina.ultima}" class="page-link" th:href="${pagina.urlParaPagina(pagina.atual + 1)}" th:hx-get="${pagina.urlParaPagina(pagina.atual + 1)}" hx-target="#resultado-inscricoes" hx-swap="outerHTML" hx-push-url="true">Próxima</a>
+</nav>
+</section>
+</body>
+</html>

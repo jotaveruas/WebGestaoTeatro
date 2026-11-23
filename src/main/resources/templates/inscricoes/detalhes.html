@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('Detalhes da inscrição')}"></head>
+<body>
+<header th:replace="~{layout/base :: header}"></header>
+<main class="mx-auto max-w-3xl px-5 pt-10 sm:px-8">
+    <a class="text-sm text-slate-500 hover:underline" th:href="@{/inscricoes(codigoSessao=${inscricao.codigoSessao})}">← Voltar para as inscrições da sessão</a>
+    <div class="mt-7 mb-7"><p class="eyebrow" th:text="|INSCRIÇÃO #${inscricao.codigo}|"></p><h1 class="page-title" th:text="${inscricao.nomeEspectador}"></h1></div>
+    <div th:replace="~{layout/base :: avisos}"></div>
+    <div class="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
+        <div class="mb-7"><span th:replace="~{inscricoes/componentes :: situacao(${inscricao.situacao})}"></span></div>
+        <dl class="grid gap-7 sm:grid-cols-2">
+            <div class="sm:col-span-2"><dt class="label">Peça</dt><dd class="text-xl font-medium text-noite" th:text="${inscricao.nomePeca}"></dd></div>
+            <div><dt class="label">Apresentação</dt><dd th:text="${#temporals.format(inscricao.inicio, 'dd/MM/yyyy HH:mm')}"></dd></div>
+            <div><dt class="label">Local</dt><dd th:text="${inscricao.local}"></dd></div>
+            <div><dt class="label">Inscrição realizada em</dt><dd th:text="${#temporals.format(inscricao.dataInscricao, 'dd/MM/yyyy HH:mm')}"></dd></div>
+            <div><dt class="label">Valor reservado</dt><dd th:text="|R$ ${#numbers.formatDecimal(inscricao.valorReservado, 1, 'POINT', 2, 'COMMA')}|"></dd></div>
+        </dl>
+        <p th:if="${!aberta}" class="mt-7 text-sm text-vinho">A apresentação já começou. As alterações desta inscrição estão encerradas.</p>
+        <p th:if="${aberta and inscricao.situacao.name() == 'PENDENTE'}" class="mt-7 text-sm text-slate-600">A vaga já está reservada. Confirme a inscrição ou cancele para liberar o lugar.</p>
+        <p th:if="${inscricao.situacao.name() == 'CANCELADA'}" class="mt-7 text-sm text-slate-600">Esta inscrição foi cancelada e não ocupa vaga.</p>
+        <div class="mt-8 flex flex-wrap items-center gap-4 border-t border-slate-100 pt-6">
+            <form th:if="${aberta and inscricao.situacao.name() == 'PENDENTE'}" method="post" th:action="@{/inscricoes/{id}/confirmar(id=${inscricao.codigo})}" data-save-form>
+                <input type="hidden" name="versao" th:value="${inscricao.versao}"><button class="btn btn-primary" type="submit">Confirmar inscrição</button>
+            </form>
+            <form th:if="${aberta and inscricao.situacao.name() != 'CANCELADA'}" method="post" th:action="@{/inscricoes/{id}/cancelar(id=${inscricao.codigo})}" data-confirm="Cancelar esta inscrição e liberar a vaga?" data-confirm-title="Cancelar inscrição?" data-save-form>
+                <input type="hidden" name="versao" th:value="${inscricao.versao}"><button class="btn btn-secondary" type="submit">Cancelar inscrição</button>
+            </form>
+            <a th:if="${aberta and inscricao.situacao.name() == 'CANCELADA'}" class="btn btn-primary" th:href="@{/sessoes/{id}/inscricoes/nova(id=${inscricao.codigoSessao})}">Fazer nova inscrição</a>
+            <a class="text-sm text-slate-600 underline" th:href="@{/sessoes/{id}(id=${inscricao.codigoSessao})}">Ver sessão</a>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{layout/base :: footer}"></footer>
+</body>
+</html>

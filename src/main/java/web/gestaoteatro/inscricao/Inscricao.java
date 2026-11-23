@@ -1,6 +1,7 @@
 package web.gestaoteatro.inscricao;
 
 import java.time.LocalDateTime;
+import java.math.BigDecimal;
 import java.util.Objects;
 import jakarta.persistence.Access;
 import jakarta.persistence.AccessType;
@@ -17,6 +18,10 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.SequenceGenerator;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
+import jakarta.persistence.Version;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
 import org.hibernate.Hibernate;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
@@ -25,7 +30,8 @@ import web.gestaoteatro.espectador.Espectador;
 import web.gestaoteatro.sessao.Sessao;
 
 @Entity
-@Table(name = "inscricao", indexes = {
+@Table(name = "inscricao", uniqueConstraints = @UniqueConstraint(name = "uk_inscricao_reserva_ativa",
+        columnNames = {"codigo_sessao", "codigo_espectador", "reserva_ativa"}), indexes = {
         @Index(name = "idx_inscricao_espectador", columnList = "codigo_espectador"),
         @Index(name = "idx_inscricao_sessao", columnList = "codigo_sessao")
 })
@@ -36,6 +42,13 @@ public class Inscricao {
     @SequenceGenerator(name = "inscricao_codigo_seq_gen", sequenceName = "inscricao_codigo_seq", allocationSize = 1)
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "inscricao_codigo_seq_gen")
     private Long codigo;
+    @Version
+    @Column(nullable = false)
+    private Long versao;
+    @Column(name = "valor_reservado", nullable = false, precision = 10, scale = 2)
+    private BigDecimal valorReservado;
+    @Column(name = "reserva_ativa")
+    private Boolean reservaAtiva = true;
     @Column(name = "data_inscricao", nullable = false)
     private LocalDateTime dataInscricao;
     @Enumerated(EnumType.STRING)
@@ -61,6 +74,18 @@ public class Inscricao {
         setSessao(sessao);
     }
 
+    public Long getVersao() { return versao; }
+    public void setVersao(Long versao) { this.versao = versao; }
+    public BigDecimal getValorReservado() { return valorReservado; }
+    public void setValorReservado(BigDecimal valorReservado) { this.valorReservado = valorReservado; }
+
+    @PrePersist
+    @PreUpdate
+    private void prepararReserva() {
+        reservaAtiva = situacao == SituacaoInscricao.CANCELADA ? null : Boolean.TRUE;
+        if (valorReservado == null && sessao != null) valorReservado = sessao.getValor();
+    }
+
     public Long getCodigo() {
         return codigo;
     }
@@ -83,6 +108,7 @@ public class Inscricao {
 
     public void setSituacao(SituacaoInscricao situacao) {
         this.situacao = Objects.requireNonNull(situacao, "A situacao nao pode ser nula.");
+        this.reservaAtiva = situacao == SituacaoInscricao.CANCELADA ? null : Boolean.TRUE;
     }
 
     public Espectador getEspectador() {

@@ -1,6 +1,9 @@
 package web.gestaoteatro.sessao.service;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.Clock;
+import web.gestaoteatro.common.enums.SituacaoInscricao;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
@@ -27,11 +30,13 @@ public class SessaoService {
     private final SessaoRepository sessoes;
     private final PecaRepository pecas;
     private final InscricaoRepository inscricoes;
+    private final Clock relogio;
 
-    public SessaoService(SessaoRepository sessoes, PecaRepository pecas, InscricaoRepository inscricoes) {
+    public SessaoService(SessaoRepository sessoes, PecaRepository pecas, InscricaoRepository inscricoes, Clock relogio) {
         this.sessoes = sessoes;
         this.pecas = pecas;
         this.inscricoes = inscricoes;
+        this.relogio = relogio;
     }
 
     public Page<SessaoDados> buscar(String termo, LocalDate data, int pagina, String ordem) {
@@ -50,7 +55,8 @@ public class SessaoService {
             case "peca" -> Sort.by("peca.nome", "data", "horario", "codigo");
             default -> Sort.by("data", "horario", "codigo");
         };
-        Page<Sessao> resultado = sessoes.findAll(filtro, PageRequest.of(Math.max(0, pagina), 10, sort));
+        Page<Sessao> resultado = sessoes.findAll(filtro,
+                PageRequest.of(Math.min(Math.max(0, pagina), Integer.MAX_VALUE / 10), 10, sort));
         if (resultado.getTotalPages() > 0 && resultado.getNumber() >= resultado.getTotalPages())
             resultado = sessoes.findAll(filtro, PageRequest.of(resultado.getTotalPages() - 1, 10, sort));
         return resultado.map(SessaoDados::de);
@@ -79,11 +85,24 @@ public class SessaoService {
 
     @Transactional
     public Long salvar(Long codigo, SessaoForm form) {
-        Sessao sessao = codigo == null ? new Sessao() : encontrar(codigo);
+        Sessao sessao = codigo == null ? new Sessao() : encontrarComBloqueio(codigo);
         if (codigo != null && !Objects.equals(sessao.getVersao(), form.getVersao()))
             throw new ObjectOptimisticLockingFailureException(Sessao.class, codigo);
         Peca peca = pecas.findById(form.getCodigoPeca()).orElseThrow(() ->
                 new RegraNegocioException("codigoPeca", "A peça selecionada não está mais disponível."));
+        if (codigo != null) {
+            long ocupadas = inscricoes.countBySessaoCodigoAndSituacaoNot(codigo, SituacaoInscricao.CANCELADA);
+            if (form.getCapacidade() < ocupadas)
+                throw new RegraNegocioException("capacidade", "A capacidade não pode ser menor que as " + ocupadas + " vagas ocupadas.");
+            if (inscricoes.existsBySessaoCodigo(codigo)) {
+                if (!Objects.equals(sessao.getPeca().getCodigo(), form.getCodigoPeca()))
+                    throw new RegraNegocioException("codigoPeca", "Não é possível trocar a peça de uma sessão com inscrições.");
+                if (!LocalDateTime.of(sessao.getData(), sessao.getHorario()).isAfter(LocalDateTime.now(relogio)))
+                    throw new RegraNegocioException("Uma sessão iniciada e com inscrições não pode mais ser alterada.");
+                if (!LocalDateTime.of(form.getData(), form.getHorario()).isAfter(LocalDateTime.now(relogio)))
+                    throw new RegraNegocioException("data", "Uma sessão com inscrições deve continuar com data e horário futuros.");
+            }
+        }
         sessao.setPeca(peca);
         sessao.setData(form.getData());
         sessao.setHorario(form.getHorario());
@@ -95,11 +114,16 @@ public class SessaoService {
 
     @Transactional
     public void excluir(Long codigo) {
-        Sessao sessao = encontrar(codigo);
+        Sessao sessao = encontrarComBloqueio(codigo);
         if (inscricoes.existsBySessaoCodigo(codigo))
             throw new RegraNegocioException("Esta sessão possui inscrições e não pode ser excluída.");
         sessoes.delete(sessao);
         sessoes.flush();
+    }
+
+    private Sessao encontrarComBloqueio(Long codigo) {
+        return sessoes.buscarComBloqueio(codigo).orElseThrow(() ->
+                new EntidadeNaoEncontradaException("Sessão não encontrada."));
     }
 
     private Sessao encontrar(Long codigo) {

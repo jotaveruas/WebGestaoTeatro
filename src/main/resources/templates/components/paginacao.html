@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<body>
+<nav th:fragment="paginas" th:if="${pagina.numeroPaginas > 1}" class="mt-6 flex flex-wrap items-center justify-center gap-2" aria-label="Paginação dos espectadores">
+    <a th:if="${!pagina.primeira}" class="page-link" th:href="${pagina.urlParaPagina(pagina.atual - 1)}">Anterior</a>
+    <th:block th:each="numero : ${#numbers.sequence(pagina.inicio, pagina.fim)}">
+        <span th:if="${numero == pagina.atual}" class="page-link bg-noite text-white" aria-current="page" th:text="${numero + 1}"></span>
+        <a th:unless="${numero == pagina.atual}" class="page-link" th:href="${pagina.urlParaPagina(numero)}" th:text="${numero + 1}"></a>
+    </th:block>
+    <a th:if="${!pagina.ultima}" class="page-link" th:href="${pagina.urlParaPagina(pagina.atual + 1)}">Próxima</a>
+</nav>
+</body>
+</html>
