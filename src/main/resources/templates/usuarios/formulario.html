@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('Novo usuário')}"></head>
+<body>
+<header th:replace="~{layout/base :: header}"></header>
+<main class="mx-auto max-w-3xl px-5 pt-10 sm:px-8">
+    <a class="text-sm text-slate-600 hover:underline" th:href="@{/usuarios}">← Voltar para usuários</a>
+    <h1 class="page-title">Novo usuário</h1>
+    <form method="post" th:action="@{/usuarios}" th:object="${usuarioForm}" data-save-form
+          class="mt-7 rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
+        <div th:if="${#fields.hasGlobalErrors()}" role="alert" class="mb-6 rounded-xl bg-rose-50 p-4 text-sm text-rose-900">
+            <p th:each="erro : ${#fields.globalErrors()}" th:text="${erro}"></p>
+        </div>
+        <div class="grid gap-6 sm:grid-cols-2">
+            <div class="sm:col-span-2"><th:block th:replace="~{components/forms :: inputTexto('nome', 'Nome', true, 120, '')}"></th:block></div>
+            <div><th:block th:replace="~{components/forms :: inputTexto('login', 'Login', true, 60, 'Use letras, números, ponto, hífen ou sublinhado.')}"></th:block></div>
+            <div><th:block th:replace="~{components/forms :: inputEmail('email', 'E-mail', true, '')}"></th:block></div>
+            <div class="sm:col-span-2">
+                <label class="label" for="papel">Papel</label>
+                <select class="input" id="papel" th:field="*{papel}" th:errorclass="input-erro"
+                        th:attr="aria-invalid=${#fields.hasErrors('papel')}" required>
+                    <option value="">Selecione um papel</option>
+                    <option th:each="opcao : ${papeis}" th:value="${opcao}" th:text="${opcao.descricao}"></option>
+                </select>
+                <th:block th:replace="~{components/forms :: erros('papel')}"></th:block>
+            </div>
+            <div><th:block th:replace="~{components/forms :: inputSenha('senha', 'Senha', true, false, 'Use de 10 a 64 caracteres com maiúscula, minúscula, número e símbolo.')}"></th:block></div>
+            <div><th:block th:replace="~{components/forms :: inputSenha('confirmacao', 'Confirmar senha', true, false, 'Digite a mesma senha.')}"></th:block></div>
+        </div>
+        <div class="mt-8 flex flex-wrap gap-4 border-t border-slate-100 pt-6">
+            <button class="btn btn-primary" type="submit">Cadastrar usuário</button>
+            <a class="btn btn-secondary" th:href="@{/usuarios}">Cancelar</a>
+        </div>
+    </form>
+</main>
+<footer th:replace="~{layout/base :: footer}"></footer>
+</body>
+</html>

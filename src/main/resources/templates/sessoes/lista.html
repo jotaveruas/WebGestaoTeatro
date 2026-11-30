@@ -6,7 +6,7 @@
 <main class="mx-auto max-w-6xl px-5 pt-10 sm:px-8">
     <div class="mb-7 flex flex-wrap items-end justify-between gap-5">
         <div><p class="eyebrow">PROGRAMAÇÃO</p><h1 class="page-title">Sessões</h1><p class="mt-2 text-sm text-slate-600">Organize datas, horários e locais das apresentações.</p></div>
-        <a class="btn btn-primary" th:href="@{/sessoes/nova}"><span aria-hidden="true">+</span> Nova sessão</a>
+        <a th:if="${operador}" class="btn btn-primary" th:href="@{/sessoes/nova}"><span aria-hidden="true">+</span> Nova sessão</a>
     </div>
     <div th:replace="~{layout/base :: avisos}"></div>
     <form method="get" th:action="@{/sessoes}" th:hx-get="@{/sessoes}" hx-target="#resultado-sessoes"

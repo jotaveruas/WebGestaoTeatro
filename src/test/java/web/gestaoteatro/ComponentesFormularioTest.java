@@ -2,7 +2,8 @@ package web.gestaoteatro;
 
 import static org.hamcrest.Matchers.*;
 import static org.junit.jupiter.api.Assertions.*;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static web.gestaoteatro.support.RequisicoesTeste.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 import jakarta.validation.Valid;
@@ -19,6 +20,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.stereotype.Controller;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
@@ -26,6 +28,7 @@ import web.gestaoteatro.core.validation.StrongPassword;
 
 @SpringBootTest
 @AutoConfigureMockMvc
+@WithMockUser(roles = "FUNCIONARIO")
 @ActiveProfiles("test")
 @Import(ComponentesFormularioTest.Configuracao.class)
 class ComponentesFormularioTest {

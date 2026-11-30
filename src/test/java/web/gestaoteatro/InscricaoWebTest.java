@@ -2,7 +2,8 @@ package web.gestaoteatro;
 
 import static org.hamcrest.Matchers.*;
 import static org.junit.jupiter.api.Assertions.*;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static web.gestaoteatro.support.RequisicoesTeste.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 import static web.gestaoteatro.support.NegocioFixtures.*;
 import java.time.LocalDate;
@@ -15,6 +16,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.transaction.annotation.Transactional;
 import web.gestaoteatro.common.enums.SituacaoInscricao;
 import web.gestaoteatro.core.web.pagination.PageWrapper;
@@ -29,6 +31,7 @@ import web.gestaoteatro.support.NegocioFixtures.TempoFixo;
 
 @SpringBootTest
 @AutoConfigureMockMvc
+@WithMockUser(roles = "FUNCIONARIO")
 @ActiveProfiles("test")
 @Import(TempoFixo.class)
 @Transactional

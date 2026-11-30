@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('Usuários')}"></head>
+<body>
+<header th:replace="~{layout/base :: header}"></header>
+<main class="mx-auto max-w-6xl px-5 pt-10 sm:px-8" hx-history="false">
+    <div class="mb-7 flex flex-wrap items-end justify-between gap-5">
+        <h1 class="page-title">Usuários</h1>
+        <a class="btn btn-primary" th:href="@{/usuarios/novo}">Novo usuário</a>
+    </div>
+    <div th:replace="~{layout/base :: avisos}"></div>
+    <p th:if="${pagina.vazia}" class="rounded-xl border border-dashed border-slate-300 p-6">Nenhum usuário cadastrado.</p>
+    <div th:unless="${pagina.vazia}" class="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
+        <table class="w-full text-left text-sm">
+            <caption class="sr-only">Usuários cadastrados</caption>
+            <thead class="border-b border-slate-200 bg-slate-50"><tr>
+                <th scope="col" class="px-5 py-4">Nome</th><th scope="col" class="px-5 py-4">Login</th>
+                <th scope="col" class="px-5 py-4">E-mail</th><th scope="col" class="px-5 py-4">Papéis</th>
+            </tr></thead>
+            <tbody class="divide-y divide-slate-100"><tr th:each="usuario : ${pagina.conteudo}">
+                <td class="px-5 py-4 font-medium" th:text="${usuario.nome}"></td>
+                <td class="px-5 py-4" th:text="${usuario.login}"></td>
+                <td class="px-5 py-4" th:text="${usuario.email}"></td>
+                <td class="px-5 py-4">
+                    <span th:each="papel, item : ${usuario.papeis}" th:text="${papel.descricao + (item.last ? '' : ', ')}"></span>
+                    <span th:unless="${usuario.ativo}" class="text-slate-500"> (inativo)</span>
+                </td>
+            </tr></tbody>
+        </table>
+    </div>
+    <div th:replace="~{components/paginacao :: paginas('Paginação dos usuários')}"></div>
+</main>
+<footer th:replace="~{layout/base :: footer}"></footer>
+</body>
+</html>

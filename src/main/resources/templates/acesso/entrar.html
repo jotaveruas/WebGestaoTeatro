@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('Entrar')}"></head>
+<body>
+<header th:replace="~{layout/base :: header}"></header>
+<main class="mx-auto max-w-md px-5 pt-10">
+    <h1 class="page-title">Entrar</h1>
+    <form method="post" th:action="@{/entrar}" class="mt-7 grid gap-5 rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
+        <p th:if="${param.erro}" role="alert" class="text-sm font-medium text-rose-700">Login ou senha inválidos.</p>
+        <p th:if="${param.saiu}" role="status" class="text-sm font-medium text-emerald-900">Você saiu do sistema.</p>
+        <div>
+            <label for="login" class="label">Login</label>
+            <input class="input" id="login" name="login" autocomplete="username" maxlength="60" required autofocus>
+        </div>
+        <div>
+            <label for="senha" class="label">Senha</label>
+            <input class="input" id="senha" name="senha" type="password" autocomplete="current-password" maxlength="64" required>
+        </div>
+        <button class="btn btn-primary" type="submit">Entrar</button>
+    </form>
+</main>
+<footer th:replace="~{layout/base :: footer}"></footer>
+</body>
+</html>

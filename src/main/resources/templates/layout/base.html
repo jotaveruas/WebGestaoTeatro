@@ -11,12 +11,22 @@
 </head>
 <body>
 <header th:fragment="header" class="bg-noite text-white">
-    <div class="mx-auto flex max-w-6xl items-center justify-between gap-6 px-5 py-5 sm:px-8">
+    <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-5 sm:px-8">
         <a th:href="@{/sessoes}" class="flex items-center gap-3" aria-label="Gestão de Teatro, início">
             <span class="flex h-10 w-10 items-center justify-center rounded-full border border-white/30 font-serif text-xl" aria-hidden="true">T</span>
             <span><span class="block text-lg font-semibold tracking-wide">Gestão de Teatro</span><span class="block text-xs text-slate-300">Programação e reservas</span></span>
         </a>
-        <nav aria-label="Menu principal" class="flex flex-wrap gap-5"><a class="text-sm text-white underline decoration-white/40 underline-offset-8" th:href="@{/sessoes}">Sessões</a><a class="text-sm text-white underline decoration-white/40 underline-offset-8" th:href="@{/inscricoes}">Inscrições</a></nav>
+        <div th:if="${loginAtual != null}" class="flex flex-wrap items-center gap-4" hx-history="false">
+            <nav aria-label="Menu principal" class="flex flex-wrap items-center gap-4">
+                <a class="text-sm text-white hover:underline" th:href="@{/sessoes}">Sessões</a>
+                <a th:if="${operador}" class="text-sm text-white hover:underline" th:href="@{/inscricoes}">Inscrições</a>
+                <a th:if="${admin}" class="text-sm text-white hover:underline" th:href="@{/usuarios}">Usuários</a>
+            </nav>
+            <span class="text-sm text-slate-300" th:text="${loginAtual}"></span>
+            <form method="post" th:action="@{/sair}">
+                <button class="rounded-lg border border-white/30 px-3 py-2 text-sm text-white hover:bg-white/10" type="submit">Sair</button>
+            </form>
+        </div>
     </div>
 </header>
 <div th:fragment="avisos" aria-live="polite">

@@ -2,7 +2,8 @@ package web.gestaoteatro;
 
 import static org.hamcrest.Matchers.*;
 import static org.junit.jupiter.api.Assertions.*;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static web.gestaoteatro.support.RequisicoesTeste.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 import java.math.BigDecimal;
@@ -18,6 +19,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.transaction.annotation.Transactional;
 import web.gestaoteatro.common.enums.Papel;
@@ -32,6 +34,7 @@ import web.gestaoteatro.sessao.repository.SessaoRepository;
 
 @SpringBootTest
 @AutoConfigureMockMvc
+@WithMockUser(roles = "FUNCIONARIO")
 @ActiveProfiles("test")
 @Transactional
 class SessaoCrudTest {

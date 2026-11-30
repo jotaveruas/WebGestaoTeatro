@@ -16,7 +16,7 @@
             <div><dt class="label">Capacidade</dt><dd class="text-lg text-noite" th:text="|${sessao.capacidade} espectadores|"></dd></div>
             <div><dt class="label">Valor do ingresso</dt><dd class="text-lg text-noite" th:text="|R$ ${#numbers.formatDecimal(sessao.valor, 1, 'POINT', 2, 'COMMA')}|"></dd></div>
         </dl>
-        <div class="mt-8 flex flex-wrap items-center gap-4 border-t border-slate-100 pt-6">
+        <div th:if="${operador}" class="mt-8 flex flex-wrap items-center gap-4 border-t border-slate-100 pt-6">
             <a th:if="${ocupacao.permiteInscricao()}" class="btn btn-primary" th:href="@{/sessoes/{id}/inscricoes/nova(id=${sessao.codigo})}">Nova inscrição</a>
             <a class="btn btn-dark" th:href="@{/inscricoes(codigoSessao=${sessao.codigo})}">Ver inscrições</a>
             <a class="btn btn-secondary" th:href="@{/sessoes/{id}/editar(id=${sessao.codigo})}">Editar sessão</a>

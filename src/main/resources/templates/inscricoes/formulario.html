@@ -32,7 +32,7 @@
                 </tr></tbody>
             </table>
         </div>
-        <div th:replace="~{components/paginacao :: paginas}"></div>
+        <div th:replace="~{components/paginacao :: paginas('Paginação dos espectadores')}"></div>
     </th:block>
     <a class="mt-7 inline-block text-sm font-medium text-vinho underline" th:href="@{/inscricoes(codigoSessao=${sessao.codigo})}">Ver inscrições desta sessão</a>
 </main>
