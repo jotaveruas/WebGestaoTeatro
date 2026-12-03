@@ -30,6 +30,7 @@ public class SegurancaConfig {
                 .dispatcherTypeMatchers(DispatcherType.ERROR, DispatcherType.FORWARD).permitAll()
                 .requestMatchers("/entrar", "/css/**", "/js/**").permitAll()
                 .requestMatchers("/usuarios/**").hasRole("ADMIN")
+                .requestMatchers("/relatorios/**").hasAnyRole("ADMIN", "FUNCIONARIO")
                 .requestMatchers("/sessoes/nova", "/sessoes/{codigo}/editar",
                         "/sessoes/{codigo}/inscricoes/**", "/inscricoes/**").hasAnyRole("ADMIN", "FUNCIONARIO")
                 .requestMatchers(GET, "/", "/sessoes", "/sessoes/{codigo}").hasAnyRole("ADMIN", "FUNCIONARIO", "ESPECTADOR")
