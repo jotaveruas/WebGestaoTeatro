@@ -1,0 +1,49 @@
+<jasperReport name="SessoesInscricoes" language="java" pageWidth="595" pageHeight="842" columnWidth="515" leftMargin="40" rightMargin="40" topMargin="36" bottomMargin="36" whenNoDataType="NoDataSection" uuid="c4be4f1d-89c4-48b1-89f6-187e62e49752">
+    <style name="Base" default="true" fontName="SansSerif" fontSize="10.0" forecolor="#162630"/>
+    <style name="Titulo" fontName="SansSerif" fontSize="22.0" bold="true" forecolor="#162630"/>
+    <style name="Rotulo" fontName="SansSerif" fontSize="9.0" bold="true" forecolor="#8D2944"/>
+    <parameter name="TITULO" class="java.lang.String"/>
+    <parameter name="SUBREPORT_SESSAO" class="net.sf.jasperreports.engine.JasperReport"/>
+    <query language="sql"><![CDATA[
+        select s.codigo as codigo, p.nome as peca, s.data as data_sessao,
+               s.horario as horario, s.local as local_sessao,
+               s.capacidade as capacidade, s.valor as valor
+        from sessao s
+        join peca p on p.codigo = s.codigo_peca
+        order by s.data, s.horario, s.codigo
+    ]]></query>
+    <field name="codigo" class="java.lang.Long"/>
+    <field name="peca" class="java.lang.String"/>
+    <field name="data_sessao" class="java.sql.Date"/>
+    <field name="horario" class="java.sql.Time"/>
+    <field name="local_sessao" class="java.lang.String"/>
+    <field name="capacidade" class="java.lang.Integer"/>
+    <field name="valor" class="java.math.BigDecimal"/>
+    <title height="72">
+        <element kind="staticText" uuid="28008dd3-4566-4215-9fac-3041648538a4" x="0" y="0" width="515" height="16" style="Rotulo"><text><![CDATA[GESTÃO DE TEATRO]]></text></element>
+        <element kind="textField" uuid="32dd6258-e39f-4d43-bc6d-79b6b97bcf06" x="0" y="20" width="515" height="30" style="Titulo"><expression><![CDATA[$P{TITULO}]]></expression></element>
+        <element kind="staticText" uuid="ff16f39c-f78b-40b2-b5f8-0b7bd557daf0" x="0" y="53" width="515" height="16" forecolor="#64748B"><text><![CDATA[Programação das apresentações e reservas vinculadas]]></text></element>
+    </title>
+    <detail>
+        <band height="118" splitType="Stretch">
+            <element kind="rectangle" uuid="4cf27c6d-ea55-4116-a7c0-496101c36cb9" x="0" y="4" width="515" height="108" forecolor="#CBD5E1" radius="8"/>
+            <element kind="textField" uuid="823692a2-e73d-44d3-bc18-39a9b6769548" x="14" y="14" width="330" height="20" fontSize="14.0" bold="true"><expression><![CDATA[$F{peca}]]></expression></element>
+            <element kind="textField" uuid="ebac8f36-f043-4d24-8eb8-57a8bfd1303d" x="360" y="14" width="140" height="18" hTextAlign="Right" pattern="dd/MM/yyyy HH:mm"><expression><![CDATA[java.sql.Timestamp.valueOf($F{data_sessao}.toLocalDate().atTime($F{horario}.toLocalTime()))]]></expression></element>
+            <element kind="textField" uuid="90344e63-00f1-4b96-801b-c658b854c596" x="14" y="38" width="270" height="16" forecolor="#475569"><expression><![CDATA[$F{local_sessao}]]></expression></element>
+            <element kind="textField" uuid="1d499d42-d2d7-42a9-883d-1ce5caf1255c" x="290" y="38" width="100" height="16" hTextAlign="Right"><expression><![CDATA[$F{capacidade} + " lugares"]]></expression></element>
+            <element kind="textField" uuid="8c7bdc7b-b459-4014-a345-c32ba0db1285" x="400" y="38" width="100" height="16" hTextAlign="Right" pattern="¤ #,##0.00"><expression><![CDATA[$F{valor}]]></expression></element>
+            <element kind="subreport" uuid="cd14e531-766b-42d8-8726-5505a5fd0068" positionType="Float" x="14" y="62" width="486" height="38" removeLineWhenBlank="false">
+                <connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+                <expression><![CDATA[$P{SUBREPORT_SESSAO}]]></expression>
+                <parameter name="CODIGO_SESSAO"><expression><![CDATA[$F{codigo}]]></expression></parameter>
+            </element>
+        </band>
+    </detail>
+    <pageFooter height="24">
+        <element kind="line" uuid="007fc5d3-bc54-4b74-9cf6-cb59ccf81e85" x="0" y="2" width="515" height="1" forecolor="#CBD5E1"/>
+        <element kind="textField" uuid="85442960-49e4-4fb5-8ef6-ce5bef3e1db9" x="395" y="8" width="120" height="14" hTextAlign="Right" forecolor="#64748B"><expression><![CDATA["Página " + $V{PAGE_NUMBER}]]></expression></element>
+    </pageFooter>
+    <noData height="80">
+        <element kind="staticText" uuid="95783b1d-1f07-4cd6-aa86-f841f29d6719" x="0" y="20" width="515" height="24" hTextAlign="Center" fontSize="13.0"><text><![CDATA[Nenhuma sessão foi cadastrada.]]></text></element>
+    </noData>
+</jasperReport>

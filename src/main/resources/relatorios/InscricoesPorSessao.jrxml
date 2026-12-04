@@ -1,0 +1,34 @@
+<jasperReport name="InscricoesPorSessao" language="java" pageWidth="486" pageHeight="160" columnWidth="486" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" whenNoDataType="NoDataSection" uuid="6b1c2106-5e4b-48bd-a86a-a7e5bcacebe4">
+    <style name="BaseSub" default="true" fontName="SansSerif" fontSize="8.0" forecolor="#334155"/>
+    <parameter name="CODIGO_SESSAO" class="java.lang.Long"/>
+    <query language="sql"><![CDATA[
+        select u.nome as espectador, u.email as email,
+               i.situacao as situacao, i.valor_reservado as valor_reservado
+        from inscricao i
+        join espectador e on e.codigo = i.codigo_espectador
+        join usuario u on u.codigo = e.codigo
+        where i.codigo_sessao = $P{CODIGO_SESSAO}
+        order by u.nome, i.codigo
+    ]]></query>
+    <field name="espectador" class="java.lang.String"/>
+    <field name="email" class="java.lang.String"/>
+    <field name="situacao" class="java.lang.String"/>
+    <field name="valor_reservado" class="java.math.BigDecimal"/>
+    <columnHeader height="18">
+        <element kind="staticText" uuid="40acc8f1-9f65-437a-a390-f5ce7727cdec" x="0" y="2" width="170" height="14" bold="true"><text><![CDATA[Espectador]]></text></element>
+        <element kind="staticText" uuid="981f0813-9657-4a77-9c64-04a30e921610" x="175" y="2" width="150" height="14" bold="true"><text><![CDATA[E-mail]]></text></element>
+        <element kind="staticText" uuid="498e3fb7-127b-4f04-bbc5-2800f26d17ee" x="330" y="2" width="85" height="14" bold="true"><text><![CDATA[Situação]]></text></element>
+        <element kind="staticText" uuid="1dd33fe7-7587-4ca2-b272-439ad25b8364" x="420" y="2" width="66" height="14" bold="true" hTextAlign="Right"><text><![CDATA[Valor]]></text></element>
+    </columnHeader>
+    <detail>
+        <band height="17">
+            <element kind="textField" uuid="e8b3c9b0-9b1e-4bdd-a933-af1431210eeb" x="0" y="1" width="170" height="14"><expression><![CDATA[$F{espectador}]]></expression></element>
+            <element kind="textField" uuid="9242b9ed-729e-4a5a-8047-7d3c504b1db8" x="175" y="1" width="150" height="14"><expression><![CDATA[$F{email}]]></expression></element>
+            <element kind="textField" uuid="c91b0fef-0a39-4a7f-815d-ea275b0c672f" x="330" y="1" width="85" height="14"><expression><![CDATA[$F{situacao}]]></expression></element>
+            <element kind="textField" uuid="f5dcf586-063d-4c34-95fb-33fd7d8f4688" x="420" y="1" width="66" height="14" hTextAlign="Right" pattern="¤ #,##0.00"><expression><![CDATA[$F{valor_reservado}]]></expression></element>
+        </band>
+    </detail>
+    <noData height="18">
+        <element kind="staticText" uuid="27f045ce-eb46-4125-9b0d-a490ae1ed6de" x="0" y="2" width="486" height="14" forecolor="#64748B"><text><![CDATA[Sem inscrições para esta sessão.]]></text></element>
+    </noData>
+</jasperReport>
