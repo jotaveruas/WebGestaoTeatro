@@ -68,9 +68,11 @@ public class SessaoController {
     }
 
     @GetMapping("/{codigo}")
-    public String detalhes(@PathVariable Long codigo, Model model) {
+    public String detalhes(@PathVariable Long codigo, Model model, HttpServletRequest request) {
         model.addAttribute("sessao", service.buscarPorCodigo(codigo));
         model.addAttribute("ocupacao", inscricoes.ocupacao(codigo));
+        if (request.isUserInRole("ESPECTADOR"))
+            model.addAttribute("jaInscrito", inscricoes.possuiInscricaoAtiva(codigo, request.getRemoteUser()));
         return "sessoes/detalhes";
     }
 

@@ -30,11 +30,11 @@ public class JaspersoftUtil {
             Map<String, Object> parametros) {
         try (Connection conexao = dataSource.getConnection();
                 InputStream principal = new ClassPathResource(relatorioPrincipal).getInputStream();
-                InputStream sub = new ClassPathResource(subRelatorio).getInputStream()) {
+                InputStream sub = subRelatorio == null ? null : new ClassPathResource(subRelatorio).getInputStream()) {
             JasperReport compiladoPrincipal = JasperCompileManager.compileReport(principal);
-            JasperReport compiladoSub = JasperCompileManager.compileReport(sub);
+
             Map<String, Object> valores = parametros == null ? new HashMap<>() : new HashMap<>(parametros);
-            valores.put("SUBREPORT_SESSAO", compiladoSub);
+            if (sub != null) valores.put("SUBREPORT_SESSAO", JasperCompileManager.compileReport(sub));
             return JasperExportManager.exportReportToPdf(
                     JasperFillManager.fillReport(compiladoPrincipal, valores, conexao));
         } catch (JRException | IOException | SQLException ex) {

@@ -27,6 +27,49 @@ class RelatorioWebTest {
     private static final String ROTA = "/relatorios/sessoes-inscricoes";
 
     @Autowired MockMvc mvc;
+    private static final String PESSOAL = "/minhas-inscricoes/relatorio";
+
+    @Test
+    void protegeRelatorioPessoalETrataHistoricoVazio() throws Exception {
+        mvc.perform(get(PESSOAL)).andExpect(redirectedUrl("/entrar"));
+        mvc.perform(get(PESSOAL).with(user("operador").roles("FUNCIONARIO")))
+                .andExpect(status().isForbidden());
+        assertTrue(pdfPessoal("sem.inscricoes").contains("ainda"));
+    }
+
+    private String pdfPessoal(String login) throws Exception {
+        byte[] bytes = mvc.perform(get(PESSOAL).with(user(login).roles("ESPECTADOR"))
+                        .param("login", "outra.conta").param("codigoEspectador", "-71"))
+                .andExpect(status().isOk()).andExpect(content().contentType(MediaType.APPLICATION_PDF))
+                .andReturn().getResponse().getContentAsByteArray();
+        var leitor = new PdfReader(bytes);
+        try {
+            return new PdfTextExtractor(leitor).getTextFromPage(1);
+        } finally {
+            leitor.close();
+        }
+    }
+
+    @Test
+    @Sql(statements = {
+        "insert into peca (codigo,nome) values (-71,'Peca pessoal')",
+        "insert into sessao (codigo,codigo_peca,data,horario,local,capacidade,valor) values (-71,-71,date '2099-12-13',time '20:00:00','Sala Azul',10,40.00)",
+        "insert into usuario (codigo,nome,login,email,senha,ativo) values (-71,'Outra Pessoa','outra.conta','outra@example.invalid','x',true),(-72,'Minha Conta','minha.conta','minha@example.invalid','x',true)",
+        "insert into espectador (codigo) values (-71),(-72)",
+        "insert into inscricao (codigo,data_inscricao,situacao,codigo_espectador,codigo_sessao,valor_reservado,reserva_ativa) values (-71,current_timestamp,'CONFIRMADA',-71,-71,40,true),(-72,current_timestamp,'PENDENTE',-72,-71,40,true)"
+    })
+    @Sql(executionPhase = Sql.ExecutionPhase.AFTER_TEST_METHOD, statements = {
+        "delete from inscricao where codigo in (-71,-72)",
+        "delete from espectador where codigo in (-71,-72)",
+        "delete from usuario where codigo in (-71,-72)",
+        "delete from sessao where codigo=-71", "delete from peca where codigo=-71"
+    })
+    void isolaInscricoesMesmoNaMesmaSessao() throws Exception {
+        String minha = pdfPessoal("minha.conta");
+        String outra = pdfPessoal("outra.conta");
+        assertTrue(minha.contains("Minha Conta") && minha.contains("PENDENTE") && !minha.contains("CONFIRMADA"), minha);
+        assertTrue(outra.contains("Outra Pessoa") && outra.contains("CONFIRMADA") && !outra.contains("PENDENTE"), outra);
+    }
 
     @Test
     void protegeODownloadDoRelatorio() throws Exception {

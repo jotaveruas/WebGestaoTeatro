@@ -7,7 +7,7 @@ import java.util.Map;
 
 class ExecutarDemo {
     private static final Path JAVA_HOME = Path.of(System.getProperty("java.home"));
-    private static final Path JAR = Path.of("target", "gestaoteatro-0.0.1-SNAPSHOT.jar");
+    private static final Path JAR = Path.of("target", "WebGestaoTeatro.jar");
 
     public static void main(String[] args) {
         try {
@@ -56,6 +56,7 @@ class ExecutarDemo {
                 "TEATRO_SSL_SENHA", senhaCofre,
                 "TEATRO_SSL_KEY_STORE", cofre.toUri().toString(),
                 "TEATRO_ADMIN_SENHA", senhaAdmin,
+                "TEATRO_DEMO_ROTACIONAR", "true",
                 "SPRING_PROFILES_ACTIVE", "demo",
                 "SERVER_ADDRESS", "127.0.0.1",
                 "SERVER_PORT", "8443"));

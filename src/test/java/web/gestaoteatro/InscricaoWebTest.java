@@ -52,6 +52,29 @@ class InscricaoWebTest {
     }
 
     @Test
+    void espectadorReservaSomenteParaSiEConsultaAPropriaInscricao() throws Exception {
+        var outro = espectadores.saveAndFlush(espectador("Outro espectador"));
+        var login = org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors
+                .user(ana.getLogin()).roles("ESPECTADOR");
+        Long id = sessao.getCodigo();
+        service.reservar(id, outro.getCodigo());
+        mvc.perform(get("/minhas-inscricoes").with(login)).andExpect(status().isOk())
+                .andExpect(content().string(containsString("Você ainda não se inscreveu")));
+        mvc.perform(get("/sessoes/{id}", id).with(login))
+                .andExpect(content().string(containsString("Inscrever-me")));
+        mvc.perform(post("/minhas-inscricoes/{id}", id).with(login)
+                .param("codigoEspectador", outro.getCodigo().toString()))
+                .andExpect(redirectedUrl("/minhas-inscricoes"));
+        mvc.perform(get("/minhas-inscricoes").with(login)).andExpect(status().isOk())
+                .andExpect(content().string(containsString("Pendente")));
+        mvc.perform(get("/sessoes/{id}", id).with(login))
+                .andExpect(content().string(containsString("Você já está inscrito")))
+                .andExpect(content().string(not(containsString("Inscrever-me"))));
+        mvc.perform(post("/minhas-inscricoes/{id}", id).with(login)).andExpect(flash().attributeExists("erro"));
+        assertEquals(1, service.minhasInscricoes(ana.getLogin(), 0).getTotalElements());
+    }
+
+    @Test
     void listaVaziaENovaReservaUsamLayoutDoProjeto() throws Exception {
         mvc.perform(get("/inscricoes")).andExpect(status().isOk())
                 .andExpect(content().string(containsString("Nenhuma inscrição encontrada")));

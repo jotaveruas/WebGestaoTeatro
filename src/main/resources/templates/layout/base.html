@@ -19,6 +19,7 @@
         <div th:if="${loginAtual != null}" class="flex flex-wrap items-center gap-4" hx-history="false">
             <nav aria-label="Menu principal" class="flex flex-wrap items-center gap-4">
                 <a class="text-sm text-white hover:underline" th:href="@{/sessoes}">Sessões</a>
+                <a th:if="${perfilEspectador}" class="text-sm text-white hover:underline" th:href="@{/minhas-inscricoes}">Minhas inscrições</a>
                 <a th:if="${operador}" class="text-sm text-white hover:underline" th:href="@{/inscricoes}">Inscrições</a>
                 <a th:if="${operador}" class="text-sm text-white hover:underline" th:href="@{/relatorios/sessoes-inscricoes}">Relatório PDF</a>
                 <a th:if="${admin}" class="text-sm text-white hover:underline" th:href="@{/usuarios}">Usuários</a>

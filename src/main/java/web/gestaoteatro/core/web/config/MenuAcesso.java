@@ -16,6 +16,11 @@ public class MenuAcesso {
         return admin(request) || request.isUserInRole("FUNCIONARIO");
     }
 
+    @ModelAttribute("perfilEspectador")
+    public boolean perfilEspectador(HttpServletRequest request) {
+        return request.isUserInRole("ESPECTADOR");
+    }
+
     @ModelAttribute("loginAtual")
     public String loginAtual(HttpServletRequest request) {
         return request.getRemoteUser();

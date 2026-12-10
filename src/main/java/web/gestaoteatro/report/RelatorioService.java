@@ -14,6 +14,11 @@ public class RelatorioService {
         this.jasper = jasper;
     }
 
+    public byte[] minhasInscricoes(String login) {
+        return jasper.gerarRelatorio("relatorios/MinhasInscricoes.jrxml", null,
+                Map.of("LOGIN", login, JRParameter.REPORT_LOCALE, Locale.forLanguageTag("pt-BR")));
+    }
+
     public byte[] sessoesComInscricoes() {
         return jasper.gerarRelatorio("relatorios/SessoesInscricoes.jrxml",
                 "relatorios/InscricoesPorSessao.jrxml",

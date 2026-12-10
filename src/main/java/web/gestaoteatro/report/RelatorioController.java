@@ -14,6 +14,15 @@ public class RelatorioController {
         this.service = service;
     }
 
+    @GetMapping("/minhas-inscricoes/relatorio")
+    public ResponseEntity<byte[]> minhasInscricoes(java.security.Principal conta) {
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=Minhas-Inscricoes.pdf")
+                .header(HttpHeaders.CACHE_CONTROL, "private, no-store")
+                .contentType(MediaType.APPLICATION_PDF)
+                .body(service.minhasInscricoes(conta.getName()));
+    }
+
     @GetMapping("/relatorios/sessoes-inscricoes")
     public ResponseEntity<byte[]> sessoesComInscricoes() {
         return ResponseEntity.ok()

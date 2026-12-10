@@ -1,0 +1,46 @@
+<jasperReport name="MinhasInscricoes" language="java" pageWidth="595" pageHeight="842" columnWidth="515" leftMargin="40" rightMargin="40" topMargin="36" bottomMargin="36" whenNoDataType="NoDataSection">
+    <style name="Base" default="true" fontName="SansSerif" fontSize="10.0" forecolor="#162630"/>
+    <parameter name="LOGIN" class="java.lang.String"/>
+    <query language="sql"><![CDATA[
+        select i.codigo, u.nome as titular, p.nome as peca, s.data as dia, s.horario,
+               s.local as sala, i.situacao, i.valor_reservado as valor
+        from inscricao i
+        join usuario u on u.codigo = i.codigo_espectador
+        join sessao s on s.codigo = i.codigo_sessao
+        join peca p on p.codigo = s.codigo_peca
+        where u.login = $P{LOGIN}
+        order by s.data desc, s.horario desc, i.codigo desc
+    ]]></query>
+    <field name="codigo" class="java.lang.Long"/>
+    <field name="titular" class="java.lang.String"/>
+    <field name="peca" class="java.lang.String"/>
+    <field name="dia" class="java.sql.Date"/>
+    <field name="horario" class="java.sql.Time"/>
+    <field name="sala" class="java.lang.String"/>
+    <field name="situacao" class="java.lang.String"/>
+    <field name="valor" class="java.math.BigDecimal"/>
+    <pageHeader height="85">
+        <element kind="staticText" x="0" y="0" width="515" height="15" forecolor="#8D2944" bold="true"><text><![CDATA[GESTÃO DE TEATRO]]></text></element>
+        <element kind="staticText" x="0" y="17" width="515" height="30" fontSize="21.0" bold="true"><text><![CDATA[Minhas inscrições]]></text></element>
+        <element kind="textField" x="0" y="52" width="515" height="30"><expression><![CDATA[$F{titular}]]></expression></element>
+    </pageHeader>
+    <detail>
+        <band height="78" splitType="Prevent">
+            <element kind="line" x="0" y="0" width="515" height="1" forecolor="#CBD5E1"/>
+            <element kind="textField" x="0" y="8" width="375" height="18" fontSize="12.0" bold="true" textAdjust="StretchHeight"><expression><![CDATA[$F{peca}]]></expression></element>
+            <element kind="textField" x="380" y="8" width="135" height="18" hTextAlign="Right" forecolor="#8D2944" bold="true"><expression><![CDATA[$F{situacao}]]></expression></element>
+            <element kind="textField" positionType="Float" x="0" y="30" width="75" height="16" pattern="dd/MM/yyyy"><expression><![CDATA[$F{dia}]]></expression></element>
+            <element kind="textField" positionType="Float" x="75" y="30" width="45" height="16" pattern="HH:mm"><expression><![CDATA[$F{horario}]]></expression></element>
+            <element kind="textField" positionType="Float" x="120" y="30" width="395" height="16" textAdjust="StretchHeight"><expression><![CDATA[$F{sala}]]></expression></element>
+            <element kind="textField" positionType="Float" x="0" y="51" width="250" height="16" forecolor="#475569"><expression><![CDATA["Inscrição #" + $F{codigo}]]></expression></element>
+            <element kind="textField" positionType="Float" x="260" y="51" width="255" height="16" hTextAlign="Right" pattern="¤ #,##0.00"><expression><![CDATA[$F{valor}]]></expression></element>
+        </band>
+    </detail>
+    <pageFooter height="20">
+        <element kind="textField" x="0" y="2" width="515" height="16" hTextAlign="Right"><expression><![CDATA["Página " + $V{PAGE_NUMBER}]]></expression></element>
+    </pageFooter>
+    <noData height="80">
+        <element kind="staticText" x="0" y="0" width="515" height="32" fontSize="21.0" bold="true"><text><![CDATA[Minhas inscrições]]></text></element>
+        <element kind="staticText" x="0" y="40" width="515" height="20"><text><![CDATA[Você ainda não se inscreveu em nenhuma sessão.]]></text></element>
+    </noData>
+</jasperReport>

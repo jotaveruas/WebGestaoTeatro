@@ -40,6 +40,25 @@ public class InscricaoService {
         this.relogio = relogio;
     }
 
+    public Page<InscricaoDados> minhasInscricoes(String login, int pagina) {
+        Specification<Inscricao> minhas = (root, query, builder) ->
+                builder.equal(root.get("espectador").get("login"), login);
+        return paginar(minhas, pagina);
+    }
+
+    public boolean possuiInscricaoAtiva(Long sessao, String login) {
+        return espectadores.findByLogin(login).map(e ->
+                inscricoes.existsBySessaoCodigoAndEspectadorCodigoAndSituacaoNot(
+                        sessao, e.getCodigo(), SituacaoInscricao.CANCELADA)).orElse(false);
+    }
+
+    @Transactional
+    public void inscreverSe(Long sessao, String login) {
+        var espectador = espectadores.findByLogin(login).orElseThrow(() ->
+                new RegraNegocioException("Conta de espectador não encontrada."));
+        reservar(sessao, espectador.getCodigo());
+    }
+
     public Page<InscricaoDados> buscar(String termo, Long codigoSessao, SituacaoInscricao situacao, int pagina) {
         Specification<Inscricao> filtro = (root, query, builder) -> builder.conjunction();
         if (codigoSessao != null)
@@ -53,6 +72,10 @@ public class InscricaoService {
                     builder.like(builder.lower(root.get("espectador").get("nome")), padrao, '\\'),
                     builder.like(builder.lower(root.get("sessao").get("peca").get("nome")), padrao, '\\')));
         }
+        return paginar(filtro, pagina);
+    }
+
+    private Page<InscricaoDados> paginar(Specification<Inscricao> filtro, int pagina) {
         var ordem = Sort.by(Sort.Order.desc("dataInscricao"), Sort.Order.desc("codigo"));
         var resultado = inscricoes.findAll(filtro, PageRequest.of(paginaSegura(pagina), 10, ordem));
         if (resultado.getTotalPages() > 0 && resultado.getNumber() >= resultado.getTotalPages())

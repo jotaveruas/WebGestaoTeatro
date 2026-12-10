@@ -38,6 +38,26 @@ public class InscricaoController {
     @InitBinder("alteracaoInscricaoForm")
     void formularioAlteracao(WebDataBinder binder) { binder.setAllowedFields("versao"); }
 
+    @GetMapping("/minhas-inscricoes")
+    public String minhas(@RequestParam(defaultValue = "0") int pagina, Model model, HttpServletRequest request) {
+        model.addAttribute("pagina", new PageWrapper<>(service.minhasInscricoes(request.getRemoteUser(), pagina), request));
+        return "inscricoes/minhas";
+    }
+
+    @PostMapping("/minhas-inscricoes/{codigoSessao}")
+    public String inscreverSe(@PathVariable Long codigoSessao, HttpServletRequest request, RedirectAttributes redirect) {
+        try {
+            service.inscreverSe(codigoSessao, request.getRemoteUser());
+            redirect.addFlashAttribute("sucesso", "Vaga reservada. Aguarde a confirmação da equipe.");
+            return "redirect:/minhas-inscricoes";
+        } catch (RegraNegocioException ex) {
+            redirect.addFlashAttribute("erro", ex.getMessage());
+        } catch (DataIntegrityViolationException | ConcurrencyFailureException ex) {
+            redirect.addFlashAttribute("erro", "A disponibilidade mudou. Confira suas inscrições antes de tentar novamente.");
+        }
+        return "redirect:/sessoes/" + codigoSessao;
+    }
+
     @GetMapping("/inscricoes")
     public String listar(@RequestParam(defaultValue = "") String termo,
             @RequestParam(required = false) Long codigoSessao,

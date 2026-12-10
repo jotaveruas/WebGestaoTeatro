@@ -35,6 +35,7 @@ public class DadosExemplo implements CommandLineRunner {
     @Override
     @Transactional
     public void run(String... args) {
+        boolean primeiraCarga = espectadores.count() == 0;
         var nomes = List.of("Ana Souza", "Bruno Lima", "Carla Mendes");
         for (int i = 0; i < nomes.size(); i++) {
             String login = "demo.espectador." + (i + 1);
@@ -46,7 +47,7 @@ public class DadosExemplo implements CommandLineRunner {
             espectador.setSenha("!CONTA_DEMONSTRACAO_SEM_LOGIN");
             espectadores.save(espectador);
         }
-        if (sessoes.count() == 0) {
+        if (primeiraCarga && sessoes.count() == 0) {
             var peca = pecas.findAll().stream().findFirst().orElseThrow();
             Sessao sessao = new Sessao(null, LocalDate.now(relogio).plusDays(7), LocalTime.of(20, 0),
                     "Teatro Municipal", 2, new BigDecimal("40.00"), peca, List.of());

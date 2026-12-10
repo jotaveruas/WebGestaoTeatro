@@ -20,6 +20,12 @@
     <dependencies>
         <dependency>
             <groupId>net.sf.jasperreports</groupId>
+            <artifactId>jasperreports-jdt</artifactId>
+            <version>7.1.0</version>
+            <scope>runtime</scope>
+        </dependency>
+        <dependency>
+            <groupId>net.sf.jasperreports</groupId>
             <artifactId>jasperreports-pdf</artifactId>
             <version>7.1.0</version>
         </dependency>
@@ -90,6 +96,7 @@
         </dependency>
     </dependencies>
     <build>
+        <finalName>WebGestaoTeatro</finalName>
         <plugins>
             <plugin>
                 <groupId>org.springframework.boot</groupId>

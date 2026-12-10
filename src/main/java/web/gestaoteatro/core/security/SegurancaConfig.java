@@ -29,6 +29,7 @@ public class SegurancaConfig {
         http.authorizeHttpRequests(regras -> regras
                 .dispatcherTypeMatchers(DispatcherType.ERROR, DispatcherType.FORWARD).permitAll()
                 .requestMatchers("/entrar", "/css/**", "/js/**").permitAll()
+                .requestMatchers("/minhas-inscricoes", "/minhas-inscricoes/**").hasRole("ESPECTADOR")
                 .requestMatchers("/usuarios/**").hasRole("ADMIN")
                 .requestMatchers("/relatorios/**").hasAnyRole("ADMIN", "FUNCIONARIO")
                 .requestMatchers("/sessoes/nova", "/sessoes/{codigo}/editar",
